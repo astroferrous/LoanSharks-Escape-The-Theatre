@@ -7,7 +7,7 @@ const rooms = [
         "icons": [
           27471
         ],
-        "desc": "Witness 10 purples in raids you complete. Your own count too."
+        "desc": "Witness 3 purples. Your own drops count."
       },
       {
         "title": "Jason",
@@ -16,16 +16,15 @@ const rooms = [
           22327,
           22328
         ],
-        "desc": "Pull any Justiciar piece in your name."
+        "desc": "Witness any Justiciar piece."
       },
       {
         "title": "Witch's Brew",
         "icons": [
           215,
-          211,
-          3049
+          211
         ],
-        "desc": "Loot three different herb types from one personal chest."
+        "desc": "Loot two different herb types from one personal chest."
       }
     ]
   },
@@ -44,14 +43,14 @@ const rooms = [
         "icons": [
           10008
         ],
-        "desc": "Loot a non-purple chest worth at least 1M gp."
+        "desc": "Loot a non-purple chest worth at least 750k gp."
       },
       {
-        "title": "S\u00e9ance",
+        "title": "Haunted Mirror",
         "icons": [
-          32
+          4156
         ],
-        "desc": "Before entry, predict the exact purple anyone in your raid will receive."
+        "desc": "Witness another raider pull a purple you previously received this event."
       }
     ]
   },
@@ -63,7 +62,7 @@ const rooms = [
         "icons": [
           22477
         ],
-        "desc": "Pull an Avernic defender hilt in your name."
+        "desc": "Witness an Avernic defender hilt."
       },
       {
         "title": "D\u00e9j\u00e0 Boo",
@@ -71,7 +70,7 @@ const rooms = [
           4561,
           4561
         ],
-        "desc": "Pull the same purple twice during the event. Avernic hilts count."
+        "desc": "Witness the same purple twice. Avernic hilts count."
       },
       {
         "title": "Sweet or Sour",
@@ -79,7 +78,7 @@ const rooms = [
           22324,
           22323
         ],
-        "desc": "Pull a Ghrazi rapier or Sanguinesti staff in your name."
+        "desc": "Witness a Ghrazi rapier or Sanguinesti staff."
       }
     ]
   },
@@ -91,21 +90,21 @@ const rooms = [
         "icons": [
           22325
         ],
-        "desc": "Pull a Scythe of vitur in your name."
+        "desc": "Witness a Scythe of vitur or pull two personal purples."
       },
       {
         "title": "I'm Behind You",
         "icons": [
           22473
         ],
-        "desc": "Receive Lil' Zik."
+        "desc": "Witness Lil' Zik."
       },
       {
         "title": "The Sixth Sense",
         "icons": [
           552
         ],
-        "desc": "Before entry, predict both the exact purple and who will receive it that raid."
+        "desc": "Before entry, correctly predict the exact purple anyone receives that raid."
       }
     ]
   }

@@ -2,11 +2,27 @@
 
 A static LoanSharks Theatre of Blood event board. Open index.html to preview the sample players. All artwork, fonts, CSS and JavaScript are included. The site runs directly from a GitHub Pages project path.
 
+## Event Board
+
+![Event Board](images/Escape-the-Theatre-7-Day-Board.png)
+
+## Tile Guide
+
+![Tile Guide](images/Escape-the-Theatre-7-Day-Tile-Guide.png)
+
+## Event Rules
+
+![Event Rules](images/Escape-the-Theatre-7-Day-Event-Rules.png)
+
 ## Publish on GitHub Pages
 
-1. Extract the ZIP. Upload index.html, css, js, assets and the other extracted files to the root of your GitHub repository. Keep the folder structure intact.
+1. Extract the ZIP. Upload index.html, css, js, assets, images and the other extracted files to the root of your GitHub repository. Keep the folder structure intact.
 2. In Settings → Pages, choose Deploy from a branch, select main and /(root), then save.
 3. Open the repository's Pages URL. Select a player and use View players → Copy current player link to share its board.
+
+## Player data
+
+The four sample players and their progress are stored in `js/game.js`. Search for Astroferrous to locate the roster. The site reads these values locally.
 
 ## Assets
 

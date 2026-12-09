@@ -1,7 +1,8 @@
-const goals = [10, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1];
+const goals = [3, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1];
 const columns = [
   "Player",
   ...rooms.flatMap((room) => room.tasks.map((tile) => tile.title)),
+  "Event KC", "Costume Closet skip", "Spirit Parlour skip", "Candy Vault skip",
 ];
 const normalize = (s) =>
   s
@@ -25,8 +26,9 @@ function playersFromRows(rows) {
     if (/^totals?$/i.test(name)) break;
     if (names.has(name.toLowerCase())) throw Error("Duplicate player: " + name);
     names.add(name.toLowerCase());
-    const values = indices.slice(1).map((index, i) => {
+    const values = indices.slice(1,13).map((index, i) => {
       const value = (row[index] || "0").trim();
+      if (i === 9 && /^(scythe|scy)$/i.test(value)) return 1;
       const parts = value.match(/^(\d+)(?:\s*\/\s*(\d+))?$/);
       if (
         !parts ||
@@ -36,6 +38,19 @@ function playersFromRows(rows) {
         throw Error("Check " + columns[i + 1] + " for " + name + ".");
       return Number(parts[1]) / goals[i];
     });
+    const kc = Number(row[indices[13]] || 0);
+    if (!Number.isSafeInteger(kc) || kc < 0) throw Error("Check Event KC for "+name);
+    const earned = Math.min(3,Math.floor(kc/25));
+    const bypass = [];
+    for (let room=0;room<3;room++) {
+      const choice = row[indices[14+room]]?.trim();
+      if (!choice) continue;
+      const tile = rooms[room].tasks.findIndex(task=>normalize(task.title)===normalize(choice));
+      if (tile<0 || bypass.length>=earned) throw Error("Check "+columns[14+room]+" for "+name);
+      const index = room*3+tile;
+      bypass.push(index);
+      values[index]=1;
+    }
     const progress = rooms.map((_, i) => values.slice(i * 3, i * 3 + 3));
     const fragments = progress
       .slice(0, 3)
@@ -44,7 +59,7 @@ function playersFromRows(rows) {
     if (!unlocked) progress[3].fill(0);
     const escaped = progress[3].filter((value) => value === 1).length >= 2;
     const current = escaped ? 4 : unlocked ? 3 : fragments.indexOf(false);
-    players.push({ name, progress, current, fragments, unlocked, escaped });
+    players.push({ name, kc, earned, bypass, progress, current, fragments, unlocked, escaped });
   }
   if (!players.length) throw Error("Add a player below the header row.");
   return players;

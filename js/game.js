@@ -32,6 +32,8 @@ $("modal").onclick = (e) => {
 function render() {
   const { current, progress } = state;
   $("player").textContent = state.name;
+  const next = state.earned < 3 ? " · Next at " + (state.earned+1)*25 + " KC" : "";
+  $("keyStatus").textContent = state.kc + " KC · Skeleton Key fragments: " + (state.earned-state.bypass.length) + " available, " + state.bypass.length + " used" + next;
   $("progress").innerHTML = keys
     .map(
       (key, i) =>
@@ -99,8 +101,10 @@ function render() {
     .map(({ title, desc, icons }, i) => {
       const done = row[i] === 1;
       let detail = desc;
+      const skipped = state.bypass.includes(selected*3+i);
       const target = goals[selected * 3 + i];
-      if (target > 1)
+      if (skipped) detail += " (Skeleton Key fragment)";
+      else if (target > 1 && !done)
         detail += " (" + Math.round(row[i] * target) + "/" + target + ")";
       return (
         '<div class="task ' +
@@ -159,15 +163,15 @@ function render() {
 }
 $("rules").onclick = () =>
   modal(
-    `<h2>Event rules</h2><h3>One board per player</h3><p>Raid with anyone. All nine opening tiles are available from the start. Clear all three tiles in a room to recover its key fragment.</p><h3>Count your drops</h3><p>One drop may advance every eligible opening tile. Déjà Boo tracks two copies of the same personal purple. Trick or Treating counts all purples you witness, including your own.</p><h3>Make your prediction</h3><p>Make one call before entering each raid. For Séance, call the item. For The Sixth Sense, call the item and the recipient. You can name yourself.</p><h3>Unlock Verzik's Throne Room</h3><p>Collect all three fragments to reforge the key. Only later raids count toward the finale. The first player to finish any two of the three final tiles escapes and wins.</p>`,
+    `<h2>Event rules</h2><h3>Seven days to escape</h3><p>Everyone has a personal board. Raid with anyone. All nine opening tiles are available from day one. Finish each room to earn a fragment.</p><h3>Witnessed drops</h3><p>You must finish the raid to count a drop. Your own drops count too. One raid can advance every eligible tile in the rooms you have open.</p><h3>Skeleton Key fragments at 25, 50 and 75 KC</h3><p>Earn one fragment every 25 event clears, up to three. Spend each to complete one tile in an opening room of your choice. You can use only one per room. The Throne Room is excluded.</p><h3>Reforge Verzik's Key</h3><p>Finish all three opening rooms to unlock the Throne Room. Only raids after the unlock count toward the final three tiles.</p><h3>The Sixth Sense</h3><p>Make one exact item prediction before entering a raid. Any raider can receive the purple. Your prediction applies to that raid alone.</p><h3>Finish any two of the three final tiles</h3><p>Witness a Scythe or pull two personal purples for King Size Candy Bar. Witness Lil' Zik for I'm Behind You. The Sixth Sense is the third tile. The first three players to escape earn prizes.</p>`,
   );
 const params = new URLSearchParams(location.search);
 const players = playersFromRows([
   columns,
-  ["Astroferrous", "6", "0", "1", "1", "1", "1", "1", "1", "0"],
-  ["soft plum", "10", "1", "1", "1", "1", "1", "1", "2", "1", "0", "0", "1"],
+  ["Astroferrous", "3", "0", "1", "1", "1", "1", "1", "1", "0", "0", "0", "0", "16", ""],
+  ["soft plum", "3", "1", "1", "1", "1", "1", "1", "2", "0", "1", "0", "1", "31", "", "", "Sweet or Sour"],
   ["im ass", "0"],
-  ["iHydroxityv2", "10", "1", "1", "1", "1", "1", "1", "2", "1", "1", "0", "1"],
+  ["iHydroxityv2", "3", "0", "1", "1", "1", "0", "1", "1", "1", "Scythe", "0", "1", "75", "Jason", "Haunted Mirror", "D\u00e9j\u00e0 Boo"],
 ]);
 let state, selected;
 function choose(name, changeLink = false) {
