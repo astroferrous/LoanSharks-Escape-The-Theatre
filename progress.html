@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tracker · Escape the Theatre</title>
+    <link rel="icon" href="assets/items/24325.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/tracker.css" />
+    <script defer src="js/config.js"></script>
+    <script defer src="js/rooms.js"></script>
+    <script defer src="js/feed.js"></script>
+    <script defer src="js/roster.js"></script>
+    <script defer src="js/tracker-data.js"></script>
+    <script defer src="js/tracker.js"></script>
+  </head>
+  <body class="tracker">
+    <header>
+      <nav>
+        <a class="brand" href="index.html">
+          <img src="assets/items/24325.png" alt="" />LoanSharks
+        </a>
+        <a class="tab" href="index.html">Haunted house</a>
+        <a class="tab" href="progress.html" aria-current="page">Tracker</a>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div class="kicker">Escape the Theatre</div>
+        <h1 id="title">Clan progress</h1>
+      </div>
+      <div class="toolbar">
+        <span id="status" role="status">Reading the tracker…</span>
+        <button id="refresh" class="secondary" type="button">Refresh</button>
+      </div>
+      <section id="content"></section>
+    </main>
+  </body>
+</html>

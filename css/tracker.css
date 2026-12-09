@@ -1,0 +1,260 @@
+/* Tracker page and the header tabs shared with the board. */
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+nav .tab {
+  color: #fff1d2;
+  text-decoration: none;
+  padding: 6px;
+  white-space: nowrap;
+}
+nav .tab:hover {
+  color: #ffbe5f;
+}
+nav .tab[aria-current="page"] {
+  color: #ffde64;
+  box-shadow: inset 0 -3px #ffbf4c;
+}
+a:focus-visible {
+  outline: 3px solid #ffd66c;
+  outline-offset: 3px;
+}
+.tracker main {
+  max-width: 1080px;
+  padding-bottom: 56px;
+}
+.tracker a:not(.tab):not(.brand):not(.card) {
+  color: #ffca73;
+  text-underline-offset: 4px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 4px 0 18px;
+  color: #c0b5ce;
+}
+.toolbar .secondary {
+  margin: 0;
+}
+.toolbar .secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.summary,
+.legend {
+  margin: 0 0 12px;
+  color: #e7d7ba;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #c0b5ce;
+  font-size: 18px;
+}
+.legend .cell {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  font: 12px/1 system-ui, sans-serif;
+  font-style: normal;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+.card,
+.notice {
+  background: #302b23;
+  border: 3px ridge #948264;
+  box-shadow: inset 0 0 0 2px #201c17;
+  padding: 13px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.card:hover {
+  background: #3a2b3d;
+  border-color: #f8b957;
+}
+.card.escaped {
+  border-color: #6fbc7e;
+}
+.card strong {
+  display: block;
+  font: 24px Bold;
+  color: #ffe25c;
+  overflow-wrap: anywhere;
+}
+.card .place {
+  color: #c0b5ce;
+  font: 18px RS;
+}
+.card small,
+.card .note {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.card small {
+  color: #e7d7ba;
+}
+.note,
+.near {
+  color: #ffbe5f;
+}
+.key-note {
+  color: #c9b3f2;
+}
+.near {
+  font: 26px Bold;
+  margin: 0 0 12px;
+}
+
+.mini {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 16px);
+  gap: 2px;
+}
+.mini i {
+  height: 16px;
+  display: grid;
+  place-items: center;
+  font: 11px/1 system-ui, sans-serif;
+  font-style: normal;
+}
+.mini i:nth-child(n + 10) {
+  margin-top: 3px;
+}
+.cell {
+  background: #373127;
+  border: 1px solid #776954;
+  color: #fff;
+}
+.cell.part {
+  background: #7a5520;
+  color: #ffe3a0;
+}
+.cell.done {
+  background: #2f7a55;
+  border-color: #95dfab;
+}
+.cell.skip {
+  background: #4b356e;
+  border-color: #c9b3f2;
+  color: #f1e6ff;
+  font-weight: bold;
+}
+.cell.locked {
+  background: #14111d;
+  border-color: #3b344a;
+}
+.cell.cleared {
+  outline: 2px solid #f5ca63;
+  outline-offset: -2px;
+}
+
+.fragments {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px 0 8px;
+  color: #bdb3d1;
+}
+.fragments .key {
+  display: flex;
+  align-items: center;
+}
+.fragments .line {
+  width: 52px;
+  height: 1px;
+  background: #51435e;
+}
+.fragments + .summary {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.notice {
+  margin: 0 0 18px;
+}
+.notice h3 {
+  margin-bottom: 4px;
+}
+.notice ul {
+  margin: 4px 0;
+  padding-left: 24px;
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.room h2 {
+  font-size: 34px;
+  margin: 6px 0 12px;
+}
+.room.cleared {
+  border-color: #6fbc7e;
+}
+.room.cleared .status {
+  color: #99e3a6;
+}
+.room.locked .tasks {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+.room .task {
+  padding: 8px 10px;
+  gap: 10px;
+}
+.room .task small {
+  color: #e7d7ba;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+  .rooms {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 610px) {
+  nav .tab {
+    padding: 4px;
+  }
+  .fragments {
+    justify-content: space-evenly;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .fragments .key {
+    flex-direction: column;
+    text-align: center;
+  }
+  .fragments .line {
+    display: none;
+  }
+  .room h2 {
+    font-size: 30px;
+  }
+}

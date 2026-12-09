@@ -166,15 +166,11 @@ $("rules").onclick = () =>
     `<h2>Event rules</h2><h3>Seven days to escape</h3><p>Everyone has a personal board. Raid with anyone. All nine opening tiles are available from day one. Finish each room to earn a fragment.</p><h3>One purple, one tile per player</h3><p>Finish the raid to claim a purple. Your own drops count. Choose one tile per purple, including in the finale. Each player chooses independently. A pet or non-purple task can count in the same raid.</p><h3>Matching drops</h3><p>Haunted Mirror and Déjà Boo each need two separate drops. An Avernic used for Sugar Free Candy cannot count toward either.</p><h3>Skeleton Key fragments at 25, 50 and 75 KC</h3><p>Earn one fragment every 25 event clears, up to three. Spend each to complete one tile in an opening room of your choice. You can use only one per room. The Throne Room is excluded.</p><h3>Reforge Verzik's Key</h3><p>Finish all three opening rooms to unlock the Throne Room. Only raids after the unlock count toward the final three tiles.</p><h3>The Sixth Sense</h3><p>Make one exact item prediction before entering a raid. Any raider can receive it. A correctly called Scythe counts for The Sixth Sense or King Size Candy Bar. Choose one.</p><h3>Finish any two of the three final tiles</h3><p>Witness a Scythe or pull two personal purples for King Size Candy Bar. Witness Lil' Zik for I'm Behind You. The Sixth Sense is the third tile. The first three players to escape earn prizes.</p>`,
   );
 const params = new URLSearchParams(location.search);
-const players = playersFromRows([
-  columns,
-  ["Astroferrous", "3", "0", "1", "1", "1", "1", "1", "1", "0", "0", "0", "0", "36", ""],
-  ["soft plum", "3", "1", "1", "1", "1", "2", "1", "2", "0", "1", "0", "1", "68", "", "", "Sweet or Sour"],
-  ["im ass", "0"],
-  ["iHydroxityv2", "3", "0", "1", "1", "1", "0", "1", "1", "1", "Scythe", "0", "1", "75", "Jason", "Haunted Mirror", "D\u00e9j\u00e0 Boo"],
-]);
+// With a sheet in js/config.js, start from this browser's last good read and refresh it.
+let players = source ? (cachedSnapshot() ? playersFromRows(cachedSnapshot().rows) : []) : playersFromRows(sampleRows);
 let state, selected;
 function choose(name, changeLink = false) {
+  if (!players.length) return;
   state =
     players.find((t) => t.name === name) ||
     players.find((t) => name && normalize(t.name) === normalize(name)) ||
@@ -199,7 +195,7 @@ function playerView() {
     "<h2>" +
       icon(22711) +
       " " +
-      "Sample players" +
+      (source ? "Players" : "Sample players") +
       "</h2>" +
       ranking
         .map(
@@ -238,5 +234,46 @@ function playerView() {
     }
   };
 }
-$("player").onclick = playerView;
-choose(params.get("player"));
+$("player").onclick = () => players.length && playerView();
+let loading = false;
+async function refreshBoard() {
+  if (loading) return;
+  loading = true;
+  try {
+    const rows = await loadRows();
+    const fresh = playersFromRows(rows);
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ at: new Date().toISOString(), rows }));
+    } catch {}
+    const before = state, room = selected;
+    players = fresh;
+    choose(before?.name || params.get("player"));
+    // Keep the room the visitor is looking at unless their progress moved on.
+    if (before && before.name === state.name && before.current === state.current) {
+      selected = room;
+      render();
+    }
+    if ($("modal").open && $("copy")) playerView();
+  } catch (error) {
+    if (!players.length)
+      $("details").innerHTML =
+        "<h2>Players unavailable</h2><p>" + esc(error instanceof TypeError ? "Could not reach the published sheet." : error.message) +
+        " Retrying in one minute.</p>";
+  } finally {
+    loading = false;
+  }
+}
+if (players.length) choose(params.get("player"));
+else {
+  $("player").textContent = "Players";
+  $("details").innerHTML = "<h2>Loading players…</h2>";
+}
+if (source) {
+  refreshBoard();
+  setInterval(() => {
+    if (!document.hidden) refreshBoard();
+  }, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshBoard();
+  });
+}
