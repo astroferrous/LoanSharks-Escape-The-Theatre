@@ -2,6 +2,10 @@
 
 A static LoanSharks Theatre of Blood event board. Open index.html to preview the sample players. All artwork, fonts, CSS and JavaScript are included. The site runs directly from a GitHub Pages project path.
 
+## One purple, one tile
+
+Each player may credit a witnessed purple to one eligible tile, including in the finale. Two players can choose different tiles for the same drop. Both drops for Haunted Mirror or Déjà Boo must be dedicated to that tile. Pet and non-purple objectives can still count in the same raid.
+
 ## Event Board
 
 ![Event Board](images/Escape-the-Theatre-7-Day-Board.png)
@@ -22,7 +26,7 @@ A static LoanSharks Theatre of Blood event board. Open index.html to preview the
 
 ## Player data
 
-The four sample players and their progress are stored in `js/game.js`. Search for Astroferrous to locate the roster. The site reads these values locally.
+The four sample players and their progress are stored in `js/game.js`. Search for Astroferrous to locate the roster. The site reads these values locally. Enter only credits already assigned to a tile. Haunted Mirror uses 1 for your own drop and 2 for the subsequent match from another raider. The board displays totals and cannot detect reuse of a drop across tiles.
 
 ## Assets
 

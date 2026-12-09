@@ -138,7 +138,7 @@ function render() {
     (selected === 3 ? " / 3 tiles · Need 2" : " / 3 tiles") +
     "</span></div><h2>" +
     room.name +
-    '</h2><div class="meter">' +
+    '</h2><small>One purple, one tile per player.</small><div class="meter">' +
     row.map((n) => '<i class="' + (n === 1 ? "done" : "") + '"></i>').join("") +
     '</div><div class="tasks">' +
     tasks +
@@ -163,13 +163,13 @@ function render() {
 }
 $("rules").onclick = () =>
   modal(
-    `<h2>Event rules</h2><h3>Seven days to escape</h3><p>Everyone has a personal board. Raid with anyone. All nine opening tiles are available from day one. Finish each room to earn a fragment.</p><h3>Witnessed drops</h3><p>You must finish the raid to count a drop. Your own drops count too. One raid can advance every eligible tile in the rooms you have open.</p><h3>Skeleton Key fragments at 25, 50 and 75 KC</h3><p>Earn one fragment every 25 event clears, up to three. Spend each to complete one tile in an opening room of your choice. You can use only one per room. The Throne Room is excluded.</p><h3>Reforge Verzik's Key</h3><p>Finish all three opening rooms to unlock the Throne Room. Only raids after the unlock count toward the final three tiles.</p><h3>The Sixth Sense</h3><p>Make one exact item prediction before entering a raid. Any raider can receive the purple. Your prediction applies to that raid alone.</p><h3>Finish any two of the three final tiles</h3><p>Witness a Scythe or pull two personal purples for King Size Candy Bar. Witness Lil' Zik for I'm Behind You. The Sixth Sense is the third tile. The first three players to escape earn prizes.</p>`,
+    `<h2>Event rules</h2><h3>Seven days to escape</h3><p>Everyone has a personal board. Raid with anyone. All nine opening tiles are available from day one. Finish each room to earn a fragment.</p><h3>One purple, one tile per player</h3><p>Finish the raid to claim a purple. Your own drops count. Choose one tile per purple, including in the finale. Each player chooses independently. A pet or non-purple task can count in the same raid.</p><h3>Matching drops</h3><p>Haunted Mirror and Déjà Boo each need two separate drops. An Avernic used for Sugar Free Candy cannot count toward either.</p><h3>Skeleton Key fragments at 25, 50 and 75 KC</h3><p>Earn one fragment every 25 event clears, up to three. Spend each to complete one tile in an opening room of your choice. You can use only one per room. The Throne Room is excluded.</p><h3>Reforge Verzik's Key</h3><p>Finish all three opening rooms to unlock the Throne Room. Only raids after the unlock count toward the final three tiles.</p><h3>The Sixth Sense</h3><p>Make one exact item prediction before entering a raid. Any raider can receive it. A correctly called Scythe counts for The Sixth Sense or King Size Candy Bar. Choose one.</p><h3>Finish any two of the three final tiles</h3><p>Witness a Scythe or pull two personal purples for King Size Candy Bar. Witness Lil' Zik for I'm Behind You. The Sixth Sense is the third tile. The first three players to escape earn prizes.</p>`,
   );
 const params = new URLSearchParams(location.search);
 const players = playersFromRows([
   columns,
-  ["Astroferrous", "3", "0", "1", "1", "1", "1", "1", "1", "0", "0", "0", "0", "16", ""],
-  ["soft plum", "3", "1", "1", "1", "1", "1", "1", "2", "0", "1", "0", "1", "31", "", "", "Sweet or Sour"],
+  ["Astroferrous", "3", "0", "1", "1", "1", "1", "1", "1", "0", "0", "0", "0", "36", ""],
+  ["soft plum", "3", "1", "1", "1", "1", "2", "1", "2", "0", "1", "0", "1", "68", "", "", "Sweet or Sour"],
   ["im ass", "0"],
   ["iHydroxityv2", "3", "0", "1", "1", "1", "0", "1", "1", "1", "Scythe", "0", "1", "75", "Jason", "Haunted Mirror", "D\u00e9j\u00e0 Boo"],
 ]);

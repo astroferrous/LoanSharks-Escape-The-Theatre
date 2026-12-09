@@ -50,7 +50,7 @@ const rooms = [
         "icons": [
           4156
         ],
-        "desc": "Witness another raider pull a purple you previously received this event."
+        "desc": "Claim your own purple, then claim a matching drop from another raider."
       }
     ]
   },

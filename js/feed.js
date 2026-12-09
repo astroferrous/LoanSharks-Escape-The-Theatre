@@ -1,4 +1,4 @@
-const goals = [3, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1];
+const goals = [3, 1, 1, 1, 1, 2, 1, 2, 1, 2, 1, 1];
 const columns = [
   "Player",
   ...rooms.flatMap((room) => room.tasks.map((tile) => tile.title)),
