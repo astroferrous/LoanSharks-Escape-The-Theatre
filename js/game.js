@@ -162,18 +162,14 @@ $("rules").onclick = () =>
     `<h2>Event rules</h2><h3>One board per player</h3><p>Raid with anyone. All nine opening tiles are available from the start. Clear all three tiles in a room to recover its key fragment.</p><h3>Count your drops</h3><p>One drop may advance every eligible opening tile. Déjà Boo tracks two copies of the same personal purple. Trick or Treating counts all purples you witness, including your own.</p><h3>Make your prediction</h3><p>Make one call before entering each raid. For Séance, call the item. For The Sixth Sense, call the item and the recipient. You can name yourself.</p><h3>Unlock Verzik's Throne Room</h3><p>Collect all three fragments to reforge the key. Only later raids count toward the finale. The first player to finish any two of the three final tiles escapes and wins.</p>`,
   );
 const params = new URLSearchParams(location.search);
-const source = defaultSheet.trim() || params.get("sheet") || "";
-const demo = playersFromRows([
+const players = playersFromRows([
   columns,
   ["Astroferrous", "6", "0", "1", "1", "1", "1", "1", "1", "0"],
   ["soft plum", "10", "1", "1", "1", "1", "1", "1", "2", "1", "0", "0", "1"],
   ["im ass", "0"],
   ["iHydroxityv2", "10", "1", "1", "1", "1", "1", "1", "2", "1", "1", "0", "1"],
 ]);
-let players = source ? [] : demo;
-let state,
-  selected,
-  busy = false;
+let state, selected;
 function choose(name, changeLink = false) {
   state =
     players.find((t) => t.name === name) ||
@@ -182,13 +178,13 @@ function choose(name, changeLink = false) {
   selected = Math.min(3, state.current);
   if (changeLink) {
     const url = new URL(location.href);
+    url.search = "";
     url.searchParams.set("player", state.name);
     history.replaceState(null, "", url);
   }
   render();
 }
 function playerView() {
-  if (!players.length) return defaultSheet ? refresh() : setup();
   const ranking = [...players].sort(
     (left, right) => score(right) - score(left),
   );
@@ -199,7 +195,7 @@ function playerView() {
     "<h2>" +
       icon(22711) +
       " " +
-      (source ? "Players" : "Sample players") +
+      "Sample players" +
       "</h2>" +
       ranking
         .map(
@@ -238,100 +234,5 @@ function playerView() {
     }
   };
 }
-function setup() {
-  modal(`<h2>Connect Google Sheets</h2><p>Keep the workbook private. Publish only the Progress tab as a web page. Anyone with its published URL can read that tab.</p>
- <h3>One row per player</h3><p>Paste these headers into A1. Enter counts or plain-text fractions. Blank cells count as zero.</p><textarea readonly id="heads" aria-label="Progress headers"></textarea>
- <button id="copyHeader" class="secondary">Copy headers</button>
- <p>Use 0–10 for Trick or Treating, 0–2 for Déjà Boo and 0 or 1 for every other tile. Leave the last three columns blank until the full key is earned.</p>
- <form id="connect"><label for="url">Published Progress tab URL</label><input type="url" required id="url" placeholder="https://docs.google.com/spreadsheets/d/e/…"><p class="warn" id="issue"></p><button class="primary">Load players</button></form>`);
-  $("heads").value = columns.join("\t");
-  $("copyHeader").onclick = async () => {
-    $("heads").select();
-    try {
-      await navigator.clipboard.writeText($("heads").value);
-      $("copyHeader").textContent = "Headers copied";
-    } catch {
-      $("copyHeader").textContent = "Press Ctrl+C to copy";
-    }
-  };
-  $("connect").onsubmit = (e) => {
-    e.preventDefault();
-    try {
-      const url = new URL(location.href);
-      url.searchParams.set("sheet", sheetURL($("url").value));
-      url.searchParams.delete("player");
-      location.assign(url.href);
-    } catch {
-      $("issue").textContent =
-        "Use the individual published tab link with gid= and its tab number.";
-    }
-  };
-}
-async function refresh() {
-  if (busy || !source) return;
-  busy = true;
-  $("save").textContent = "Checking published progress…";
-  try {
-    const url = new URL(sheetURL(source));
-    url.searchParams.set("_refresh", Date.now());
-    const res = await fetch(url, {
-      credentials: "omit",
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) throw Error("Sheet unavailable.");
-    const fresh = playersFromRows(parseTable(await res.text()));
-    const old = state,
-      oldSelection = selected;
-    $("history").textContent = "Refresh";
-    $("history").onclick = refresh;
-    players = fresh;
-    choose(old?.name || params.get("player"));
-    if (
-      old &&
-      old.name === state.name &&
-      old.current === state.current &&
-      oldSelection !== undefined
-    ) {
-      selected = oldSelection;
-      render();
-    }
-    $("save").textContent =
-      "Checked " + new Date().toLocaleTimeString() + " · Updates every minute";
-    if ($("modal").open && $("copy")) playerView();
-  } catch (e) {
-    $("save").textContent =
-      (players.length ? "Showing last update. " : "") +
-      (e instanceof TypeError
-        ? "Could not reach the published sheet."
-        : e.message) +
-      " Retrying in one minute.";
-    if (!players.length)
-      $("details").innerHTML =
-        '<h2>Waiting for players</h2><p>Check the published Progress tab link and column names.</p><button class="primary" id="retry">Retry</button>';
-    if ($("retry")) $("retry").onclick = refresh;
-    if (!defaultSheet && !players.length) {
-      $("history").textContent = "Connect sheet";
-      $("history").onclick = setup;
-    }
-  } finally {
-    busy = false;
-  }
-}
 $("player").onclick = playerView;
-$("history").onclick = setup;
-if (source) {
-  $("history").textContent = "Refresh";
-  $("history").onclick = refresh;
-  $("details").innerHTML = "<h2>Loading players…</h2>";
-  refresh();
-  setInterval(() => {
-    if (!document.hidden) refresh();
-  }, 60000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refresh();
-  });
-} else {
-  choose(params.get("player"));
-  $("save").textContent = "Sample players · Preview only";
-}
+choose(params.get("player"));
