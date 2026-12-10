@@ -150,12 +150,12 @@ function render() {
     reward +
     '</b></span></div></div><button class="primary" id="action">' +
     (current === 4 || active
-      ? "View players"
+      ? "Show Full Board"
       : "Return to " + rooms[current].name) +
     "</button>";
   $("action").onclick =
     current === 4 || active
-      ? playerView
+      ? () => location.assign(fullBoardLink(state.name))
       : () => {
           selected = current;
           render();
@@ -166,6 +166,12 @@ $("rules").onclick = () =>
     `<h2>Event rules</h2><h3>Seven days to escape</h3><p>Everyone has a personal board. Raid with anyone. All nine opening tiles are available from day one. Finish each room to earn a fragment.</p><h3>One purple, one tile per player</h3><p>Finish the raid to claim a purple. Your own drops count. Choose one tile per purple, including in the finale. Each player chooses independently. A pet or non-purple task can count in the same raid.</p><h3>Matching drops</h3><p>Haunted Mirror and Déjà Boo each need two separate drops. An Avernic used for Sugar Free Candy cannot count toward either.</p><h3>Skeleton Key fragments at 25, 50 and 75 KC</h3><p>Earn one fragment every 25 event clears, up to three. Spend each to complete one tile in an opening room of your choice. You can use only one per room. The Throne Room is excluded.</p><h3>Reforge Verzik's Key</h3><p>Finish all three opening rooms to unlock the Throne Room. Only raids after the unlock count toward the final three tiles.</p><h3>The Sixth Sense</h3><p>Make one exact item prediction before entering a raid. Any raider can receive it. A correctly called Scythe counts for The Sixth Sense or King Size Candy Bar. Choose one.</p><h3>Finish any two of the three final tiles</h3><p>Witness a Scythe or pull two personal purples for King Size Candy Bar. Witness Lil' Zik for I'm Behind You. The Sixth Sense is the third tile. The first three players to escape earn prizes.</p>`,
   );
 const params = new URLSearchParams(location.search);
+// The player's page on the leaderboard: all four rooms, tile counts and KC.
+function fullBoardLink(name) {
+  const url = new URL("progress.html", location.href);
+  url.searchParams.set("player", name);
+  return url.href;
+}
 // With a sheet in js/config.js, start from this browser's last good read and refresh it.
 let players = source ? (cachedSnapshot() ? playersFromRows(cachedSnapshot().rows) : []) : playersFromRows(sampleRows);
 let state, selected;

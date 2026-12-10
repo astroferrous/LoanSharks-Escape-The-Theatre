@@ -114,7 +114,7 @@ function card(p, place) {
 
 function overview(players) {
   title.textContent = "Clan progress";
-  document.title = "Tracker · Escape the Theatre";
+  document.title = "Leaderboard · Escape the Theatre";
   const escaped = players.filter((p) => p.escaped).length;
   const throne = players.filter((p) => p.unlocked && !p.escaped).length;
   const near = players.filter((p) => close(p).length).length;
@@ -272,7 +272,7 @@ async function refresh() {
   } catch (error) {
     const reason =
       location.protocol === "file:"
-        ? "Open the tracker on GitHub Pages to read the live sheet."
+        ? "Open the leaderboard on GitHub Pages to read the live sheet."
         : error.name === "TimeoutError" || error.name === "AbortError"
           ? "The Google Sheets request timed out."
           : error instanceof TypeError

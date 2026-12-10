@@ -22,7 +22,7 @@ Each player may credit a witnessed purple to one eligible tile, including in the
 
 1. Extract the ZIP. Upload index.html, css, js, assets, images and the other extracted files to the root of your GitHub repository. Keep the folder structure intact.
 2. In Settings → Pages, choose Deploy from a branch, select main and /(root), then save.
-3. Open the repository's Pages URL. Select a player and use View players → Copy current player link to share its board.
+3. Open the repository's Pages URL. Select a player and use Players → Copy current player link to share its board. Show Full Board in the room panel opens that player on the leaderboard.
 
 ## Tracker
 
