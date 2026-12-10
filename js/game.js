@@ -148,18 +148,9 @@ function render() {
     (locked ? "Requires" : active ? "Room reward" : "Earned") +
     "</small><b>" +
     reward +
-    '</b></span></div></div><button class="primary" id="action">' +
-    (current === 4 || active
-      ? "Show Full Board"
-      : "Return to " + rooms[current].name) +
-    "</button>";
-  $("action").onclick =
-    current === 4 || active
-      ? () => location.assign(fullBoardLink(state.name))
-      : () => {
-          selected = current;
-          render();
-        };
+    '</b></span></div></div><button class="primary" id="action">Show Full Board</button>';
+  // Other rooms are one click away on the house, so the button always opens the full board.
+  $("action").onclick = () => location.assign(fullBoardLink(state.name));
 }
 $("rules").onclick = () =>
   modal(
