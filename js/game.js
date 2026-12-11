@@ -29,35 +29,69 @@ $("modal").onclick = (e) => {
       close();
   }
 };
+
+// Mouseover text in the top-left of the house, as in the game client.
+// Actions are white, objects cyan and items orange.
+const idleText = "Walk here";
+function mouseover(action, target, kind = "object") {
+  $("mouseover").innerHTML = action
+    ? esc(action) + (target ? ' <span class="' + kind + '">' + esc(target) + "</span>" : "")
+    : idleText;
+}
+$("map").addEventListener("mouseleave", () => mouseover(idleText));
+
+// Room fragments and Skeleton Keys as inventory slots.
+function renderInventory() {
+  const slot = (filled, src, label, extra = "") =>
+    '<span class="inv-slot' + (filled ? "" : " empty") + extra + '" title="' + esc(label) + '">' +
+    (src ? '<img alt="" src="' + src + '">' : "") + "</span>";
+  const fragments = keys
+    .map((key, i) => slot(state.fragments[i], "assets/items/" + keyIcons[i] + ".png", state.fragments[i] ? key : key + " · clear " + rooms[i].name))
+    .join("");
+  const skeleton = [0, 1, 2]
+    .map((i) => {
+      const earned = i < state.earned;
+      const used = i < state.bypass.length;
+      const label = !earned
+        ? "Skeleton Key · " + (i + 1) * 25 + " KC"
+        : used
+          ? "Skeleton Key · used"
+          : "Skeleton Key · ready to spend";
+      return slot(earned && !used, earned ? "assets/images/bone-key.png" : "", label, used ? " used" : "");
+    })
+    .join("");
+  const spare = state.earned - state.bypass.length;
+  const next = state.earned < 3 ? "Next key at " + (state.earned + 1) * 25 + " KC" : "All keys earned";
+  $("inventory").innerHTML =
+    '<div class="inv"><div class="inv-group"><span class="inv-label">Fragments</span><div class="inv-grid">' +
+    fragments +
+    '</div></div><div class="inv-group"><span class="inv-label">Skeleton Keys</span><div class="inv-grid">' +
+    skeleton +
+    '</div></div><p class="inv-note"><b>' +
+    state.kc +
+    "</b> event KC · " +
+    spare +
+    " key" +
+    (spare === 1 ? "" : "s") +
+    " to spend · " +
+    state.bypass.length +
+    " used · " +
+    next +
+    "</p></div>";
+}
+
+function roomStatus(i) {
+  if (i === 3) return state.escaped ? "cleared" : state.unlocked ? "current" : "locked";
+  return state.fragments[i] ? "cleared" : "current";
+}
+
 function render() {
   const { current, progress } = state;
   $("player").textContent = state.name;
-  const next = state.earned < 3 ? " · Next at " + (state.earned+1)*25 + " KC" : "";
-  $("keyStatus").textContent = state.kc + " KC · Skeleton Key fragments: " + (state.earned-state.bypass.length) + " available, " + state.bypass.length + " used" + next;
-  $("progress").innerHTML = keys
-    .map(
-      (key, i) =>
-        '<span class="key ' +
-        (state.fragments[i] ? "earned" : "") +
-        '">' +
-        icon(keyIcons[i]) +
-        (state.fragments[i] ? "✓ " : "") +
-        key +
-        "</span>",
-    )
-    .join('<span class="line"></span>');
+  renderInventory();
   $("doors").innerHTML = rooms
     .map((room, i) => {
-      const status =
-        i === 3
-          ? state.escaped
-            ? "cleared"
-            : state.unlocked
-              ? "current"
-              : "locked"
-          : state.fragments[i]
-            ? "cleared"
-            : "current";
+      const status = roomStatus(i);
       return (
         '<button aria-label="' +
         room.name +
@@ -81,15 +115,17 @@ function render() {
       );
     })
     .join("");
-  [...$("doors").children].forEach(
-    (button, i) =>
-      (button.onclick = () => {
-        selected = i;
-        render();
-        if (innerWidth <= 1000)
-          $("details").scrollIntoView({ block: "nearest", behavior: "smooth" });
-      }),
-  );
+  [...$("doors").children].forEach((button, i) => {
+    const status = roomStatus(i);
+    const verb = status === "locked" ? "Inspect" : status === "cleared" ? "Revisit" : "Enter";
+    button.onmouseenter = button.onfocus = () => mouseover(verb, rooms[i].name);
+    button.onclick = () => {
+      selected = i;
+      render();
+      if (innerWidth <= 1000)
+        $("details").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+  });
   const row = progress[selected],
     locked = selected === 3 && !state.unlocked,
     active =
@@ -97,29 +133,34 @@ function render() {
         ? state.unlocked && !state.escaped
         : !state.fragments[selected];
   const room = rooms[selected];
+  // Quest-list colours: red not started, yellow in progress, green done.
   const tasks = room.tasks
     .map(({ title, desc, icons }, i) => {
       const done = row[i] === 1;
+      const tone = done ? "done" : row[i] > 0 ? "part" : "todo";
       let detail = desc;
-      const skipped = state.bypass.includes(selected*3+i);
+      const skipped = state.bypass.includes(selected * 3 + i);
       const target = goals[selected * 3 + i];
-      if (skipped) detail += " (Skeleton Key fragment)";
+      if (skipped) detail += " (Skeleton Key)";
       else if (target > 1 && !done)
         detail += " (" + Math.round(row[i] * target) + "/" + target + ")";
       return (
         '<div class="task ' +
-        (done ? "complete" : "") +
-        '" ><span class="slot ' +
+        tone +
+        (done ? " complete" : "") +
+        '" data-title="' +
+        esc(title) +
+        '"><span class="slot ' +
         (icons.length === 1 ? "single" : "") +
         '">' +
         icons.map(icon).join("") +
         "</span><span><strong>" +
         title +
-        "</strong><small>" +
+        '<span class="sr-only">' +
+        (done ? " (complete)" : tone === "part" ? " (in progress)" : " (not started)") +
+        "</span></strong><small>" +
         detail +
-        '</small></span><span class="check">' +
-        (done ? "✓" : "") +
-        "</span></div>"
+        "</small></span></div>"
       );
     })
     .join("");
@@ -130,17 +171,22 @@ function render() {
         ? "Escaped!"
         : "Escape the Theatre"
       : keys[selected];
+  const boss = bosses[selected];
   $("details").innerHTML =
     '<div class="row"><span class="status">' +
     (locked ? "Locked" : active ? "Open room" : "Room cleared") +
     '</span><span class="count">' +
     row.filter((n) => n === 1).length +
     (selected === 3 ? " / 3 tiles · Need 2" : " / 3 tiles") +
-    "</span></div><h2>" +
+    '</span></div><div class="boss-head"><h2>' +
     room.name +
-    '</h2><small>One purple, one tile per player.</small><div class="meter">' +
-    row.map((n) => '<i class="' + (n === 1 ? "done" : "") + '"></i>').join("") +
-    '</div><div class="tasks">' +
+    '</h2><img class="boss-art' +
+    (active || locked ? "" : " slain") +
+    '" alt="' +
+    esc(boss.name) +
+    '" src="' +
+    boss.art +
+    '"></div><div id="bossbar"></div><small>One purple, one tile per player.</small><div class="tasks">' +
     tasks +
     '</div><div class="reward"><div>' +
     icon(selected === 3 ? (locked ? 20608 : 22516) : keyIcons[selected]) +
@@ -149,8 +195,14 @@ function render() {
     "</small><b>" +
     reward +
     '</b></span></div></div><button class="primary" id="action">Show Full Board</button>';
+  $("bossbar").replaceWith(bossBar(row, selected, locked));
+  document.querySelectorAll("#details .task").forEach((task) => {
+    task.onmouseenter = () => mouseover("Examine", task.dataset.title, "item");
+    task.onmouseleave = () => mouseover(idleText);
+  });
   // Other rooms are one click away on the house, so the button always opens the full board.
   $("action").onclick = () => location.assign(fullBoardLink(state.name));
+  renderChat(players, state);
 }
 $("rules").onclick = () =>
   modal(
@@ -181,46 +233,60 @@ function choose(name, changeLink = false) {
   }
   render();
 }
-function playerView() {
-  const ranking = [...players].sort(
-    (left, right) => score(right) - score(left),
-  );
-  function score(t) {
-    return t.progress.flat().reduce((sum, n) => sum + (n === 1 ? 10 : n), 0);
-  }
-  modal(
-    "<h2>" +
-      icon(22711) +
-      " " +
-      (source ? "Players" : "Sample players") +
-      "</h2>" +
-      ranking
-        .map(
-          (player, i) =>
-            '<button class="standing" data-index="' +
-            i +
-            '"><strong>' +
-            esc(player.name) +
-            "</strong><span>" +
-            player.progress.flat().filter((n) => n === 1).length +
-            "/12</span><small>" +
-            (player.escaped
-              ? "Escaped!"
-              : player.unlocked
-                ? "Throne Room"
-                : player.fragments.filter(Boolean).length + " / 3 fragments") +
-            "</small></button>",
-        )
-        .join("") +
-      '<button id="copy" class="secondary">Copy current player link</button>',
-  );
-  document.querySelectorAll(".standing").forEach(
+
+// The Players button opens a right-click style "Choose Option" menu.
+const menu = $("menu");
+function playerScore(t) {
+  return t.progress.flat().reduce((sum, n) => sum + (n === 1 ? 10 : n), 0);
+}
+function closeMenu(focusButton = false) {
+  if (menu.hidden) return;
+  menu.hidden = true;
+  $("player").setAttribute("aria-expanded", "false");
+  if (focusButton) $("player").focus();
+}
+function playerMenu() {
+  const ranking = [...players].sort((left, right) => playerScore(right) - playerScore(left));
+  const tone = (p) => (p.escaped ? "lvl-green" : p.unlocked ? "lvl-yellow" : "lvl-orange");
+  menu.innerHTML =
+    '<div class="choose-head">Choose Option</div>' +
+    ranking
+      .map(
+        (p, i) =>
+          '<button role="menuitem" data-index="' +
+          i +
+          '"' +
+          (p.name === state.name ? ' aria-current="true"' : "") +
+          ">View <span class=\"who\">" +
+          esc(p.name) +
+          '</span> <span class="' +
+          tone(p) +
+          '">(' +
+          (p.escaped
+            ? "escaped"
+            : p.unlocked
+              ? "throne"
+              : p.fragments.filter(Boolean).length + "/3 frags") +
+          ")</span></button>",
+      )
+      .join("") +
+    '<button role="menuitem" id="copy">Copy-link <span class="who">' +
+    esc(state.name) +
+    '</span></button><button role="menuitem" id="cancel">Cancel</button>';
+  const box = $("player").getBoundingClientRect();
+  menu.hidden = false;
+  const width = menu.offsetWidth;
+  menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
+  menu.style.top = box.bottom + 6 + "px";
+  $("player").setAttribute("aria-expanded", "true");
+  menu.querySelectorAll("[data-index]").forEach(
     (b) =>
       (b.onclick = () => {
+        closeMenu();
         choose(ranking[Number(b.dataset.index)].name, true);
-        close();
       }),
   );
+  $("cancel").onclick = () => closeMenu(true);
   $("copy").onclick = async () => {
     choose(state.name, true);
     try {
@@ -230,8 +296,28 @@ function playerView() {
       $("copy").textContent = "Copy the address bar link";
     }
   };
+  (menu.querySelector('[aria-current="true"]') || menu.querySelector("button")).focus();
 }
-$("player").onclick = () => players.length && playerView();
+$("player").onclick = (e) => {
+  e.stopPropagation();
+  if (!players.length) return;
+  if (menu.hidden) playerMenu();
+  else closeMenu();
+};
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target)) closeMenu();
+});
+menu.addEventListener("keydown", (e) => {
+  const items = [...menu.querySelectorAll("button")];
+  const at = items.indexOf(document.activeElement);
+  if (e.key === "Escape") closeMenu(true);
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    items[(at + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+  }
+});
+addEventListener("resize", () => closeMenu());
+
 let loading = false;
 async function refreshBoard() {
   if (loading) return;
@@ -250,7 +336,7 @@ async function refreshBoard() {
       selected = room;
       render();
     }
-    if ($("modal").open && $("copy")) playerView();
+    if (!menu.hidden) playerMenu();
   } catch (error) {
     if (!players.length)
       $("details").innerHTML =
@@ -260,6 +346,7 @@ async function refreshBoard() {
     loading = false;
   }
 }
+mouseover(idleText);
 if (players.length) choose(params.get("player"));
 else {
   $("player").textContent = "Players";

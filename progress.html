@@ -4,29 +4,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Leaderboard · Escape the Theatre</title>
-    <link rel="icon" href="assets/items/24325.png" />
+    <link rel="icon" href="assets/items/22473.png" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/tracker.css" />
+    <link rel="stylesheet" href="css/osrs.css" />
     <script defer src="js/config.js"></script>
     <script defer src="js/rooms.js"></script>
     <script defer src="js/feed.js"></script>
     <script defer src="js/roster.js"></script>
     <script defer src="js/tracker-data.js"></script>
+    <script defer src="js/osrs.js"></script>
     <script defer src="js/tracker.js"></script>
   </head>
   <body class="tracker">
     <header>
       <nav>
         <a class="brand" href="index.html">
-          <img src="assets/items/24325.png" alt="" />LoanSharks
+          <img src="assets/images/lil-zik-chathead.png" alt="" />LoanSharks
         </a>
         <a class="tab" href="index.html">Haunted house</a>
         <a class="tab" href="progress.html" aria-current="page">Leaderboard</a>
+        <button id="music" class="music" aria-pressed="false" title="Play Welcome to the Theatre">
+          <span class="note" aria-hidden="true">♫</span><span class="label">Music</span>
+        </button>
       </nav>
     </header>
     <main>
       <div class="title">
-        <div class="kicker">Escape the Theatre</div>
+        <div class="kicker">
+          <img src="assets/images/hween-green.png" alt="" /><img src="assets/images/grim-reaper-hood.png" alt="" />Escape the Theatre<img src="assets/images/jack-lantern-mask.png" alt="" /><img src="assets/images/hween-red.png" alt="" />
+        </div>
         <h1 id="title">Clan progress</h1>
       </div>
       <div class="toolbar">
@@ -35,5 +42,6 @@
       </div>
       <section id="content"></section>
     </main>
+    <audio id="track" src="assets/audio/welcome-to-the-theatre.mp3" loop preload="none"></audio>
   </body>
 </html>

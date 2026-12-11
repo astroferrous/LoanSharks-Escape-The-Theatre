@@ -94,26 +94,49 @@ function mini(p) {
   });
   return grid;
 }
-function card(p, place) {
-  const link = el("a", undefined, "card" + (p.escaped ? " escaped" : ""));
+// One hiscores row: rank, name, mini board, fragments, tiles, KC and stage.
+function hiscoreRow(p, place) {
+  const tr = el("tr", undefined, p.escaped ? "escaped" : "");
+  const rank = el("td", String(place), "rank");
+  const nameCell = el("td", undefined, "name");
+  const link = el("a");
   link.href = playerLink(p.name);
-  const info = el("div");
-  const name = el("strong");
-  name.append(el("span", place + ".", "place"), " " + p.name);
-  info.append(name, el("small", tilesDone(p) + "/12 tiles · " + stage(p)));
+  if (p.escaped) {
+    const badge = sprite(22473);
+    badge.className = "badge";
+    badge.title = "Escaped";
+    link.append(badge);
+  }
+  link.append(p.name);
+  nameCell.append(link);
   const near = close(p);
   if (near.length)
-    info.append(
-      el("span", "One tile from " + near.map((n) => n.goal + " · " + n.tiles.join(" or ")).join("; "), "note"),
-    );
+    nameCell.append(el("small", "One tile from " + near.map((n) => n.goal).join(" and "), "note"));
   if (!p.escaped && spareKeys(p) > 0)
-    info.append(el("span", spareKeys(p) + " Skeleton Key fragment" + (spareKeys(p) > 1 ? "s" : "") + " unspent", "note key-note"));
-  link.append(mini(p), info);
-  return link;
+    nameCell.append(el("small", spareKeys(p) + " Skeleton Key" + (spareKeys(p) > 1 ? "s" : "") + " unspent", "note key-note"));
+  const board = el("td", undefined, "board");
+  board.append(mini(p));
+  const frags = el("td", undefined, "frags");
+  fragmentIcons.forEach((id, i) => {
+    const img = sprite(id);
+    img.title = fragmentNames[i] + (p.fragments[i] ? "" : " (not yet)");
+    if (!p.fragments[i]) img.className = "missing";
+    frags.append(img);
+  });
+  tr.append(
+    rank,
+    nameCell,
+    board,
+    frags,
+    el("td", tilesDone(p) + "/12", "num"),
+    el("td", p.kc.toLocaleString(), "num kc"),
+    el("td", stage(p), "stage"),
+  );
+  return tr;
 }
 
 function overview(players) {
-  title.textContent = "Clan progress";
+  title.textContent = "Hiscores";
   document.title = "Leaderboard · Escape the Theatre";
   const escaped = players.filter((p) => p.escaped).length;
   const throne = players.filter((p) => p.unlocked && !p.escaped).length;
@@ -127,15 +150,24 @@ function overview(players) {
   );
   const legend = el("p", undefined, "legend");
   legend.append(
+    el("i", "", "cell"), " Not started ",
     el("i", "•", "cell part"), " In progress ",
     el("i", "✓", "cell done"), " Complete ",
     el("i", "K", "cell skip"), " Skeleton Key ",
     el("i", "", "cell locked"), " Locked · Gold outline = room cleared",
   );
   content.append(legend);
-  const wall = el("div", undefined, "wall");
-  ranked(players).forEach((p, i) => wall.append(card(p, i + 1)));
-  content.append(wall);
+  const table = el("table", undefined, "hiscores");
+  const head = el("tr");
+  ["Rank", "Name", "Board", "Fragments", "Tiles", "KC", "Progress"].forEach((label, i) =>
+    head.append(el("th", label, ["rank", "name", "board", "frags", "num", "num kc", "stage"][i])),
+  );
+  const thead = el("thead");
+  thead.append(head);
+  const tbody = el("tbody");
+  ranked(players).forEach((p, i) => tbody.append(hiscoreRow(p, i + 1)));
+  table.append(thead, tbody);
+  content.append(table);
 }
 
 function detail(p) {
@@ -179,11 +211,17 @@ function detail(p) {
       el("span", locked ? "Locked" : cleared ? "Room cleared" : "Open room", "status"),
       el("span", p.progress[r].filter((v) => v === 1).length + (r === 3 ? " / 3 tiles · Need 2" : " / 3 tiles"), "count"),
     );
-    panel.append(head, el("h2", room.name));
+    const bossHead = el("div", undefined, "boss-head");
+    const art = el("img", undefined, "boss-art" + (cleared ? " slain" : ""));
+    art.src = bosses[r].art;
+    art.alt = bosses[r].name;
+    bossHead.append(el("h2", room.name), art);
+    panel.append(head, bossHead, bossBar(p.progress[r], r, locked));
     const tasks = el("div", undefined, "tasks");
     room.tasks.forEach((task, t) => {
       const state = tileState(p, r, t);
-      const row = el("div", undefined, "task" + (state === "done" || state === "skip" ? " complete" : ""));
+      const tone = state === "done" || state === "skip" ? "done complete" : state === "part" ? "part" : "todo";
+      const row = el("div", undefined, "task " + tone);
       const slot = el("span", undefined, "slot" + (task.icons.length === 1 ? " single" : ""));
       task.icons.forEach((id) => slot.append(sprite(id)));
       const text = el("span");
@@ -192,7 +230,7 @@ function detail(p) {
         state === "skip" ? "Skeleton Key fragment" : locked ? "Locked" : count(p, r, t) + "/" + goal;
       text.append(el("strong", task.title), el("small", note));
       row.title = task.desc;
-      row.append(slot, text, el("span", state === "done" || state === "skip" ? "✓" : "", "check"));
+      row.append(slot, text);
       tasks.append(row);
     });
     panel.append(tasks);

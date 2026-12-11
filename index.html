@@ -4,49 +4,67 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Escape the Theatre · LoanSharks</title>
-    <link rel="icon" href="assets/items/24325.png" />
+    <link rel="icon" href="assets/items/22473.png" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/tracker.css" />
+    <link rel="stylesheet" href="css/osrs.css" />
     <script defer src="js/config.js"></script>
     <script defer src="js/rooms.js"></script>
     <script defer src="js/feed.js"></script>
     <script defer src="js/roster.js"></script>
     <script defer src="js/tracker-data.js"></script>
+    <script defer src="js/osrs.js"></script>
+    <script defer src="js/chat.js"></script>
     <script defer src="js/game.js"></script>
   </head>
   <body>
     <header>
       <nav>
         <div class="brand">
-          <img src="assets/items/24325.png" alt="" />LoanSharks
+          <img src="assets/images/lil-zik-chathead.png" alt="" />LoanSharks
         </div>
         <a class="tab" href="progress.html">Leaderboard</a>
         <button id="rules">
           <img src="assets/items/25818.png" alt="" />Event rules</button
-        ><button id="player">Players</button>
+        ><button id="music" class="music" aria-pressed="false" title="Play Welcome to the Theatre">
+          <span class="note" aria-hidden="true">♫</span><span class="label">Music</span></button
+        ><button id="player" aria-haspopup="menu" aria-expanded="false">Players</button>
       </nav>
     </header>
     <main>
       <div class="title">
-        <div class="kicker">Theatre of Blood</div>
+        <div class="kicker">
+          <img src="assets/images/hween-red.png" alt="" /><img src="assets/images/jack-lantern-mask.png" alt="" />Theatre of Blood<img src="assets/images/skeleton-mask.png" alt="" /><img src="assets/images/hween-blue.png" alt="" />
+        </div>
         <h1>Escape the Theatre</h1>
       </div>
-      <div id="progress" aria-label="Keys earned"></div>
-      <div id="keyStatus" style="text-align:center;color:#ffca73;margin:-8px 0 18px"></div>
+      <section id="inventory" aria-label="Fragments and Skeleton Keys"></section>
       <div class="layout">
         <section id="map" aria-label="Mansion rooms">
           <img
             src="assets/images/manor.png"
             alt="Moonlit cutaway of the mansion with four rooms"
           />
+          <div id="mouseover" aria-hidden="true"></div>
           <div id="doors"></div>
         </section>
         <section class="panel" id="details" aria-live="polite"></section>
       </div>
+      <section id="chatbox" aria-label="Chatbox">
+        <div id="chat" role="log" aria-live="polite"></div>
+        <div class="chat-tabs" role="tablist">
+          <button role="tab" data-filter="all" aria-selected="true">All</button>
+          <button role="tab" data-filter="game" aria-selected="false">Game</button>
+          <button role="tab" data-filter="clan" aria-selected="false">Clan</button>
+        </div>
+      </section>
     </main>
+    <div id="menu" class="choose" role="menu" hidden></div>
+    <div id="levelup" hidden></div>
     <dialog id="modal">
       <button id="close" aria-label="Close">X</button>
       <div id="body"></div>
     </dialog>
+    <audio id="track" src="assets/audio/welcome-to-the-theatre.mp3" loop preload="none"></audio>
   </body>
 </html>
